@@ -1,55 +1,40 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { ROUTES } from '@/utils/constants'
+import AuthLayout from '@/layouts/AuthLayout'
+import DashboardLayout from '@/layouts/DashboardLayout'
+import LoginPage from '@/pages/LoginPage'
+import DashboardPage from '@/pages/DashboardPage'
+import ContactsPage from '@/pages/ContactsPage'
+import DealsPage from '@/pages/DealsPage'
+import TasksPage from '@/pages/TasksPage'
+import NotFoundPage from '@/pages/NotFoundPage'
+import RouteErrorPage from '@/pages/RouteErrorPage'
+import { DEV_ITEMS } from '@/components/layout/navItems'
+import UiKitPage from '@/pages/UiKitPage'
 
-import { createBrowserRouter } from "react-router-dom";
-
-import AuthLayout from "../layoutes/AuthLayout";
-import DashboardLayout from "../layoutes/DashboardLayout";
-
-import Login from "../pages/Login";
-import Dashboard from "../pages/Dashboard";
-import Contacts from "../pages/Contacts";
-import Deals from "../pages/Deals";
-import Tasks from "../pages/Tasks";
-import NotFound from "../pages/NotFound";
-
+/**
+ * Day 4 will wrap DashboardLayout in a ProtectedRoute.
+ * Day 10 will convert page imports to React.lazy for code splitting.
+ */
 const router = createBrowserRouter([
   {
-    path: "/login",
     element: <AuthLayout />,
-    children: [
-      {
-        index: true,
-        element: <Login />,
-      },
-    ],
+    errorElement: <RouteErrorPage />,
+    children: [{ path: ROUTES.LOGIN, element: <LoginPage /> }],
   },
-
   {
-    path: "/",
+    path: ROUTES.ROOT,
     element: <DashboardLayout />,
+    errorElement: <RouteErrorPage />,
     children: [
-      {
-        path: "dashboard",
-        element: <Dashboard />,
-      },
-      {
-        path: "contacts",
-        element: <Contacts />,
-      },
-      {
-        path: "deals",
-        element: <Deals />,
-      },
-      {
-        path: "tasks",
-        element: <Tasks />,
-      },
+      { index: true, element: <Navigate to={ROUTES.DASHBOARD} replace /> },
+      { path: 'dashboard', element: <DashboardPage /> },
+      { path: 'contacts', element: <ContactsPage /> },
+      { path: 'deals', element: <DealsPage /> },
+      { path: 'tasks', element: <TasksPage /> },
     ],
   },
+  { path: '*', element: <NotFoundPage /> },
+])
 
-  {
-    path: "*",
-    element: <NotFound />,
-  },
-]);
-
-export default router;
+export default router
