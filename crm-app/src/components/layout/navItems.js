@@ -1,5 +1,12 @@
-import { Briefcase, CheckSquare,FlaskConical, LayoutDashboard, Palette, Users } from 'lucide-react'
-import { ROUTES } from '@/utils/constants'
+import {
+  Briefcase,
+  CheckSquare,
+  FlaskConical,
+  LayoutDashboard,
+  Palette,
+  Users,
+} from 'lucide-react'
+import { ROUTES, USER_ROLES } from '@/utils/constants'
 
 /** Single source of truth for navigation: Sidebar renders it, Header derives the page title. */
 export const NAV_ITEMS = [
@@ -9,8 +16,8 @@ export const NAV_ITEMS = [
   { label: 'Tasks', to: ROUTES.TASKS, icon: CheckSquare },
 ]
 
+/** `roles` restricts visibility. Keep it in sync with the RoleRoute in router.jsx. */
 export const DEV_ITEMS = [
-  { label: 'UI Kit', to: ROUTES.UI_KIT, icon: Palette },
-  // { label: 'Flask', to: ROUTES.FLASK, icon: FlaskConical },
-  { label: 'API Lab', to: ROUTES.API_LAB, icon: FlaskConical }
+  { label: 'UI Kit', to: ROUTES.UI_KIT, icon: Palette, roles: [USER_ROLES.ADMIN] },
+  { label: 'API Lab', to: ROUTES.API_LAB, icon: FlaskConical, roles: [USER_ROLES.ADMIN] },
 ]

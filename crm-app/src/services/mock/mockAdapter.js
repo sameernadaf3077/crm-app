@@ -38,7 +38,8 @@ export default async function mockAdapter(config) {
   })
 
   try {
-    if (Math.random() < errorRate) {
+    const isAuthRoute = String(config.url).startsWith('/auth')
+    if (!isAuthRoute && Math.random() < errorRate) {
       throw new MockHttpError(500, 'Simulated server error. Please try again.')
     }
 
@@ -47,6 +48,7 @@ export default async function mockAdapter(config) {
       url: config.url,
       params: config.params,
       data: parseBody(config.data),
+      headers: config.headers,
     })
     return buildResponse(result.status, clone(result.body))
   } catch (error) {

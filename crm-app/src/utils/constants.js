@@ -70,6 +70,10 @@ export const USER_ROLES = {
   SALES: 'sales',
 }
 
-
+export const ROLE_LABELS = {
+  [USER_ROLES.ADMIN]: 'Admin',
+  [USER_ROLES.MANAGER]: 'Manager',
+  [USER_ROLES.SALES]: 'Sales Rep',
+}
 
 export const APP_NAME = import.meta.env.VITE_APP_NAME || 'Pulse CRM'

@@ -1,15 +1,10 @@
 import { CONTACT_STATUS, DEAL_STAGES, TASK_PRIORITY, TASK_STATUS } from '@/utils/constants'
 import { generateId, getDb, persist } from './db'
+import { MockHttpError } from './mockErrors'
+import { handleAuthRoute, requireAuth } from './authRoutes'
 
-/** Thrown by route handlers. The adapter converts it into an HTTP-style error response. */
-export class MockHttpError extends Error {
-  constructor(status, message, errors) {
-    super(message)
-    this.name = 'MockHttpError'
-    this.status = status
-    this.errors = errors
-  }
-}
+// Re-export so existing imports (mockAdapter.js) keep working unchanged
+export { MockHttpError }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -248,11 +243,18 @@ function removeResource(name, config, id) {
 
 /**
  * The fake "server". Receives a request description, returns { status, body } or throws MockHttpError.
- * @param {{ method: string, url: string, params?: object, data?: object }} request
+ * @param {{ method: string, url: string, params?: object, data?: object, headers?: object }} request
  */
-export function handleRequest({ method, url, params, data }) {
+export function handleRequest({ method, url, params, data, headers }) {
   const verb = String(method).toUpperCase()
   const [resource, id, extra] = String(url).split('?')[0].split('/').filter(Boolean)
+
+  // /auth/* is public (login) or checks the token itself (me)
+  if (resource === 'auth') return handleAuthRoute({ verb, action: id, data, headers })
+
+  // Everything else requires a valid token, like a real API
+  requireAuth(headers)
+
   const config = RESOURCES[resource]
 
   if (!config || extra) throw new MockHttpError(404, `Route not found: ${verb} ${url}`)
