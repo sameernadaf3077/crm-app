@@ -1,14 +1,13 @@
 import axios from 'axios'
+import mockAdapter from '@/services/mock/mockAdapter'
+const USE_MOCK = import.meta.env.VITE_USE_MOCK_API !== 'false'
 
-/**
- * Single configured Axios instance. Every service function uses this.
- * Day 3: we attach a mock adapter here so requests resolve from localStorage.
- * Later with a real backend: only baseURL and interceptors change.
- */
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 10000,
   headers: { 'Content-Type': 'application/json' },
+  ...(USE_MOCK && { adapter: mockAdapter }),
+
 })
 
 // Request interceptor: the place to attach auth tokens (Day 4)
@@ -22,6 +21,18 @@ apiClient.interceptors.response.use(
       error.response?.data?.message || error.message || 'Something went wrong'
     return Promise.reject(new Error(message))
   },
+
+  (error) => {
+    // Keep cancellations recognisable so TanStack Query can ignore them
+    if (axios.isCancel(error)) return Promise.reject(error)
+
+    const normalized = new Error(
+      error.response?.data?.message || error.message || 'Something went wrong',
+    )
+    normalized.status = error.response?.status
+    normalized.errors = error.response?.data?.errors
+    return Promise.reject(normalized)
+  }
 )
 
 export default apiClient

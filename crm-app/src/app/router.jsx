@@ -11,6 +11,7 @@ import NotFoundPage from '@/pages/NotFoundPage'
 import RouteErrorPage from '@/pages/RouteErrorPage'
 import { DEV_ITEMS } from '@/components/layout/navItems'
 import UiKitPage from '@/pages/UiKitPage'
+import ApiLabPage from '@/pages/ApiLabPage'
 
 /**
  * Day 4 will wrap DashboardLayout in a ProtectedRoute.
@@ -32,6 +33,8 @@ const router = createBrowserRouter([
       { path: 'contacts', element: <ContactsPage /> },
       { path: 'deals', element: <DealsPage /> },
       { path: 'tasks', element: <TasksPage /> },
+      { path: 'ui-kit', element: <UiKitPage /> },
+      { path: 'api-lab', element: <ApiLabPage /> }  
     ],
   },
   { path: '*', element: <NotFoundPage /> },
