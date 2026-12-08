@@ -13,4 +13,15 @@ export function getInitials(name = '') {
       .map((part) => part[0].toUpperCase())
       .join('') || '?'
   )
+  }
+  const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+})
+
+export function formatDate(isoString) {
+  if (!isoString) return '-'
+  const date = new Date(isoString)
+  return Number.isNaN(date.getTime()) ? '-' : dateFormatter.format(date)
 }
