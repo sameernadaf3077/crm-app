@@ -1,13 +1,14 @@
-import { useState,useEffect } from 'react'
-import { Plus, Users,SearchX } from 'lucide-react'
-import { toast } from 'sonner'
+import { useEffect, useState } from 'react'
+import { Plus, SearchX, Users } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
-import { Button,Card,ErrorState,Pagination, EmptyState, Modal } from '@/components/ui'
+import { Button, Card, ConfirmDialog, EmptyState, ErrorState, Pagination } from '@/components/ui'
+import Can from '@/features/auth/Can'
+import ContactFormModal from '@/features/contacts/ContactFormModal'
 import ContactsTable from '@/features/contacts/ContactsTable'
 import ContactsToolbar from '@/features/contacts/ContactsToolbar'
 import useContactFilters, { PAGE_SIZE } from '@/features/contacts/useContactFilters'
+import { useDeleteContact } from '@/features/contacts/useContactMutations'
 import { useContacts } from '@/features/contacts/useContacts'
-
 import useDocumentTitle from '@/hooks/useDocumentTitle'
 
 export default function ContactsPage() {
@@ -15,6 +16,10 @@ export default function ContactsPage() {
 
   const { filters, searchInput, setSearchInput, setFilters, resetFilters, hasActiveFilters } =
     useContactFilters()
+
+  // Modal state is local UI state. `contact: null` means "create", an object means "edit"
+  const [formState, setFormState] = useState({ isOpen: false, contact: null })
+  const [contactToDelete, setContactToDelete] = useState(null)
 
   const { data, isPending, isError, error, isFetching, isPlaceholderData, refetch } = useContacts({
     search: filters.search,
@@ -24,11 +29,12 @@ export default function ContactsPage() {
     page: filters.page,
     limit: PAGE_SIZE,
   })
+  const deleteMutation = useDeleteContact()
 
   const contacts = data?.data ?? []
   const meta = data?.meta
 
-  // URL says page 99 but only 3 exist: the server clamps it, so we fix the URL to match
+  // URL says page 99 but only 3 exist (or we just deleted the last row of the last page)
   useEffect(() => {
     if (meta && filters.page > meta.totalPages) {
       setFilters({ page: meta.totalPages }, { replace: true })
@@ -43,9 +49,20 @@ export default function ContactsPage() {
     }
   }
 
-  const handleAddContact = () => toast.info('The contact form arrives on Day 6')
+  const openCreate = () => setFormState({ isOpen: true, contact: null })
+  const openEdit = (contact) => setFormState({ isOpen: true, contact })
+  const closeForm = () => setFormState((current) => ({ ...current, isOpen: false }))
 
-  const showEmpty = !isPending && !isError && contacts.length === 0
+  const confirmDelete = () => {
+    if (!contactToDelete) return
+    // Optimistic: the row disappears now. If the server fails, the hook rolls it back + toasts.
+    deleteMutation.mutate(contactToDelete.id)
+    setContactToDelete(null)
+  }
+
+  // Only "truly empty" when the SERVER says total is 0. During an optimistic delete on the last
+  // row of a page, `contacts` is briefly empty while the total is not, so we must not flash this.
+  const showEmpty = !isPending && !isError && meta?.total === 0
 
   return (
     <>
@@ -53,9 +70,11 @@ export default function ContactsPage() {
         title="Contacts"
         description="People and companies you work with."
         actions={
-          <Button leftIcon={Plus} onClick={handleAddContact}>
-            Add contact
-          </Button>
+          <Can permission="contact:create">
+            <Button leftIcon={Plus} onClick={openCreate}>
+              Add contact
+            </Button>
+          </Can>
         }
       />
 
@@ -91,7 +110,11 @@ export default function ContactsPage() {
                 icon={SearchX}
                 title="No contacts match your filters"
                 description="Try a different search term or status."
-                action={<Button variant="secondary" onClick={resetFilters}>Clear filters</Button>}
+                action={
+                  <Button variant="secondary" onClick={resetFilters}>
+                    Clear filters
+                  </Button>
+                }
               />
             ) : (
               <EmptyState
@@ -99,7 +122,11 @@ export default function ContactsPage() {
                 icon={Users}
                 title="No contacts yet"
                 description="Add your first contact to start building your pipeline."
-                action={<Button onClick={handleAddContact}>Add contact</Button>}
+                action={
+                  <Can permission="contact:create">
+                    <Button onClick={openCreate}>Add contact</Button>
+                  </Can>
+                }
               />
             )}
           </div>
@@ -112,6 +139,8 @@ export default function ContactsPage() {
               sort={filters.sort}
               order={filters.order}
               onSort={handleSort}
+              onEdit={openEdit}
+              onDelete={setContactToDelete}
               skeletonRows={PAGE_SIZE}
             />
             {meta && (
@@ -128,6 +157,21 @@ export default function ContactsPage() {
           </>
         )}
       </Card>
+
+      <ContactFormModal
+        isOpen={formState.isOpen}
+        onClose={closeForm}
+        contact={formState.contact}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(contactToDelete)}
+        onClose={() => setContactToDelete(null)}
+        onConfirm={confirmDelete}
+        title="Delete contact?"
+        message={`${contactToDelete?.name ?? 'This contact'} and all of their deals and tasks will be permanently removed. This can't be undone.`}
+        confirmLabel="Delete"
+      />
     </>
   )
 }

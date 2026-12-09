@@ -1,5 +1,6 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
-import { Avatar, Badge, Skeleton } from '@/components/ui'
+import { ArrowDown, ArrowUp, ChevronsUpDown, Pencil, Trash2 } from 'lucide-react'
+import { Avatar, Badge, Button, Skeleton } from '@/components/ui'
+import Can from '@/features/auth/Can'
 import { cn } from '@/utils/cn'
 import { formatDate } from '@/utils/formatters'
 import { CONTACT_STATUS_META } from './contactStatus'
@@ -12,12 +13,12 @@ const COLUMNS = [
   { key: 'createdAt', label: 'Added', sortable: true },
 ]
 
-function HeaderCell({ column, sort, order, onSort }) {
-  const baseClass = 'px-5 py-3 text-xs font-semibold tracking-wide text-slate-500 uppercase'
+const HEADER_CLASS = 'px-5 py-3 text-xs font-semibold tracking-wide text-slate-500 uppercase'
 
+function HeaderCell({ column, sort, order, onSort }) {
   if (!column.sortable) {
     return (
-      <th scope="col" className={baseClass}>
+      <th scope="col" className={HEADER_CLASS}>
         {column.label}
       </th>
     )
@@ -30,7 +31,7 @@ function HeaderCell({ column, sort, order, onSort }) {
     <th
       scope="col"
       aria-sort={isActive ? (order === 'asc' ? 'ascending' : 'descending') : 'none'}
-      className={baseClass}
+      className={HEADER_CLASS}
     >
       <button
         type="button"
@@ -74,6 +75,9 @@ function SkeletonRow() {
       <td className="px-5 py-3">
         <Skeleton className="h-3.5 w-20" />
       </td>
+      <td className="px-5 py-3">
+        <Skeleton className="ml-auto h-8 w-16" />
+      </td>
     </tr>
   )
 }
@@ -85,16 +89,21 @@ export default function ContactsTable({
   sort,
   order,
   onSort,
+  onEdit,
+  onDelete,
   skeletonRows = 10,
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] text-left text-sm" aria-busy={isLoading}>
+      <table className="w-full min-w-[820px] text-left text-sm" aria-busy={isLoading}>
         <thead className="border-b border-slate-200 bg-slate-50">
           <tr>
             {COLUMNS.map((column) => (
               <HeaderCell key={column.key} column={column} sort={sort} order={order} onSort={onSort} />
             ))}
+            <th scope="col" className={HEADER_CLASS}>
+              <span className="sr-only">Actions</span>
+            </th>
           </tr>
         </thead>
 
@@ -128,6 +137,32 @@ export default function ContactsTable({
                     </td>
                     <td className="px-5 py-3 whitespace-nowrap text-slate-600">
                       {formatDate(contact.createdAt)}
+                    </td>
+                    <td className="px-5 py-3">
+                      <div className="flex justify-end gap-1">
+                        <Can permission="contact:update">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="px-2"
+                            aria-label={`Edit ${contact.name}`}
+                            onClick={() => onEdit(contact)}
+                          >
+                            <Pencil size={16} aria-hidden="true" />
+                          </Button>
+                        </Can>
+                        <Can permission="contact:delete">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="px-2 text-red-600 hover:bg-red-50"
+                            aria-label={`Delete ${contact.name}`}
+                            onClick={() => onDelete(contact)}
+                          >
+                            <Trash2 size={16} aria-hidden="true" />
+                          </Button>
+                        </Can>
+                      </div>
                     </td>
                   </tr>
                 )
