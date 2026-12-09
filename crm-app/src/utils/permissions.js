@@ -1,12 +1,3 @@
-/**
- * True when no roles are required, or the user's role is in the allowed list.
- * @param {{ role?: string } | null} user
- * @param {string[]} [allowedRoles]
- */
-export function hasRole(user, allowedRoles) {
-  if (!allowedRoles || allowedRoles.length === 0) return true
-  return Boolean(user) && allowedRoles.includes(user.role)
-}
 import { USER_ROLES } from '@/utils/constants'
 
 const ALL_ROLES = [USER_ROLES.ADMIN, USER_ROLES.MANAGER, USER_ROLES.SALES]
@@ -19,6 +10,9 @@ export const PERMISSIONS = {
   'contact:create': ALL_ROLES,
   'contact:update': ALL_ROLES,
   'contact:delete': [USER_ROLES.ADMIN, USER_ROLES.MANAGER],
+  'deal:create': ALL_ROLES,
+  'deal:update': ALL_ROLES, // includes moving a deal between stages
+  'deal:delete': [USER_ROLES.ADMIN, USER_ROLES.MANAGER],
 }
 
 /**
@@ -26,7 +20,10 @@ export const PERMISSIONS = {
  * @param {{ role?: string } | null} user
  * @param {string[]} [allowedRoles]
  */
-
+export function hasRole(user, allowedRoles) {
+  if (!allowedRoles || allowedRoles.length === 0) return true
+  return Boolean(user) && allowedRoles.includes(user.role)
+}
 
 /**
  * True when the user's role holds the named permission. Unknown permissions are denied.
