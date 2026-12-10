@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown, Pencil, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronsUpDown, ListPlus, Pencil, Trash2 } from 'lucide-react'
 import { Avatar, Badge, Button, Skeleton } from '@/components/ui'
 import Can from '@/features/auth/Can'
 import { cn } from '@/utils/cn'
@@ -76,7 +76,7 @@ function SkeletonRow() {
         <Skeleton className="h-3.5 w-20" />
       </td>
       <td className="px-5 py-3">
-        <Skeleton className="ml-auto h-8 w-16" />
+        <Skeleton className="ml-auto h-8 w-24" />
       </td>
     </tr>
   )
@@ -91,11 +91,12 @@ export default function ContactsTable({
   onSort,
   onEdit,
   onDelete,
+  onAddTask,
   skeletonRows = 10,
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[820px] text-left text-sm" aria-busy={isLoading}>
+      <table className="w-full min-w-[860px] text-left text-sm" aria-busy={isLoading}>
         <thead className="border-b border-slate-200 bg-slate-50">
           <tr>
             {COLUMNS.map((column) => (
@@ -140,6 +141,18 @@ export default function ContactsTable({
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-1">
+                        <Can permission="task:create">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="px-2"
+                            aria-label={`Add task for ${contact.name}`}
+                            title="Add task"
+                            onClick={() => onAddTask(contact)}
+                          >
+                            <ListPlus size={16} aria-hidden="true" />
+                          </Button>
+                        </Can>
                         <Can permission="contact:update">
                           <Button
                             variant="ghost"

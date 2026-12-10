@@ -13,6 +13,9 @@ export const PERMISSIONS = {
   'deal:create': ALL_ROLES,
   'deal:update': ALL_ROLES, // includes moving a deal between stages
   'deal:delete': [USER_ROLES.ADMIN, USER_ROLES.MANAGER],
+  'task:create': ALL_ROLES,
+  'task:update': ALL_ROLES, // includes ticking a task done
+  'task:delete': ALL_ROLES, // tasks are personal to-dos, so everyone may remove them
 }
 
 /**

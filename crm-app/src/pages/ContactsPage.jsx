@@ -9,6 +9,7 @@ import ContactsToolbar from '@/features/contacts/ContactsToolbar'
 import useContactFilters, { PAGE_SIZE } from '@/features/contacts/useContactFilters'
 import { useDeleteContact } from '@/features/contacts/useContactMutations'
 import { useContacts } from '@/features/contacts/useContacts'
+import TaskFormModal from '@/features/tasks/TaskFormModal'
 import useDocumentTitle from '@/hooks/useDocumentTitle'
 
 export default function ContactsPage() {
@@ -20,6 +21,8 @@ export default function ContactsPage() {
   // Modal state is local UI state. `contact: null` means "create", an object means "edit"
   const [formState, setFormState] = useState({ isOpen: false, contact: null })
   const [contactToDelete, setContactToDelete] = useState(null)
+  // Day 8: "Add task" shortcut. The task modal is pre-filled with this contact
+  const [taskFormState, setTaskFormState] = useState({ isOpen: false, contactId: '' })
 
   const { data, isPending, isError, error, isFetching, isPlaceholderData, refetch } = useContacts({
     search: filters.search,
@@ -52,6 +55,9 @@ export default function ContactsPage() {
   const openCreate = () => setFormState({ isOpen: true, contact: null })
   const openEdit = (contact) => setFormState({ isOpen: true, contact })
   const closeForm = () => setFormState((current) => ({ ...current, isOpen: false }))
+
+  const openAddTask = (contact) => setTaskFormState({ isOpen: true, contactId: contact.id })
+  const closeTaskForm = () => setTaskFormState((current) => ({ ...current, isOpen: false }))
 
   const confirmDelete = () => {
     if (!contactToDelete) return
@@ -141,6 +147,7 @@ export default function ContactsPage() {
               onSort={handleSort}
               onEdit={openEdit}
               onDelete={setContactToDelete}
+              onAddTask={openAddTask}
               skeletonRows={PAGE_SIZE}
             />
             {meta && (
@@ -162,6 +169,12 @@ export default function ContactsPage() {
         isOpen={formState.isOpen}
         onClose={closeForm}
         contact={formState.contact}
+      />
+
+      <TaskFormModal
+        isOpen={taskFormState.isOpen}
+        onClose={closeTaskForm}
+        defaults={{ contactId: taskFormState.contactId }}
       />
 
       <ConfirmDialog
