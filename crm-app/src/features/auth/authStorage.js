@@ -32,11 +32,24 @@ export function clearSession() {
   }
 }
 
+/**
+ * Writes the session to the chosen storage and removes any stale copy from the OTHER one.
+ * It deliberately does NOT remove the key from the chosen storage first: a remove-then-set
+ * would fire a "removed" storage event in other tabs, and cross-tab logout would sign them
+ * out by mistake.
+ */
 export function saveSession({ user, token }, remember) {
-  clearSession() // never leave a stale copy in the other storage
+  const [target, other] = remember
+    ? [() => localStorage, () => sessionStorage]
+    : [() => sessionStorage, () => localStorage]
+
   try {
-    const storage = remember ? localStorage : sessionStorage
-    storage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ user, token }))
+    other().removeItem(STORAGE_KEYS.SESSION)
+  } catch {
+    // Storage unavailable: nothing to clear
+  }
+  try {
+    target().setItem(STORAGE_KEYS.SESSION, JSON.stringify({ user, token }))
   } catch {
     // Session still works in memory for this page load
   }

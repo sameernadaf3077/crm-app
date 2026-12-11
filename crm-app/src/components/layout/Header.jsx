@@ -1,17 +1,21 @@
 import { useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
-import { Bell, ChevronDown, LogOut, Menu, User } from 'lucide-react'
+import { Bell, ChevronDown, LogOut, Menu, Settings, User } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar } from '@/components/ui'
 import useAuth from '@/features/auth/useAuth'
 import { toggleSidebar } from '@/features/ui/uiSlice'
 import useClickOutside from '@/hooks/useClickOutside'
-import { ROLE_LABELS } from '@/utils/constants'
-import { DEV_ITEMS, NAV_ITEMS } from './navItems'
+import { ROLE_LABELS, ROUTES } from '@/utils/constants'
+import { ACCOUNT_ITEMS, DEV_ITEMS, NAV_ITEMS } from './navItems'
+
+const MENU_ITEM =
+  'flex w-full items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none'
 
 export default function Header() {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
   const { pathname } = useLocation()
   const { user, logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -20,7 +24,13 @@ export default function Header() {
   useClickOutside(menuRef, () => setMenuOpen(false))
 
   const pageTitle =
-    [...NAV_ITEMS, ...DEV_ITEMS].find((item) => pathname.startsWith(item.to))?.label ?? ''
+    [...NAV_ITEMS, ...DEV_ITEMS, ...ACCOUNT_ITEMS].find((item) => pathname.startsWith(item.to))
+      ?.label ?? ''
+
+  const goTo = (path) => {
+    setMenuOpen(false)
+    navigate(path)
+  }
 
   const handleSignOut = () => {
     setMenuOpen(false)
@@ -88,19 +98,24 @@ export default function Header() {
               <button
                 type="button"
                 role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false)
-                  toast.info('Profile page arrives on Day 10')
-                }}
-                className="flex w-full items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                onClick={() => goTo(ROUTES.PROFILE)}
+                className={MENU_ITEM}
               >
                 <User size={16} aria-hidden="true" /> Profile
               </button>
               <button
                 type="button"
                 role="menuitem"
+                onClick={() => goTo(ROUTES.SETTINGS)}
+                className={MENU_ITEM}
+              >
+                <Settings size={16} aria-hidden="true" /> Settings
+              </button>
+              <button
+                type="button"
+                role="menuitem"
                 onClick={handleSignOut}
-                className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 focus:bg-red-50 focus:outline-none"
               >
                 <LogOut size={16} aria-hidden="true" /> Sign out
               </button>

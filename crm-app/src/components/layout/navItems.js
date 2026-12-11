@@ -21,3 +21,9 @@ export const DEV_ITEMS = [
   { label: 'UI Kit', to: ROUTES.UI_KIT, icon: Palette, roles: [USER_ROLES.ADMIN] },
   { label: 'API Lab', to: ROUTES.API_LAB, icon: FlaskConical, roles: [USER_ROLES.ADMIN] },
 ]
+
+/** Reached from the user menu in the header, not the sidebar. Listed here for page titles. */
+export const ACCOUNT_ITEMS = [
+  { label: 'Profile', to: ROUTES.PROFILE },
+  { label: 'Settings', to: ROUTES.SETTINGS },
+]

@@ -1,19 +1,35 @@
+import { lazy, Suspense } from 'react'
 import { AlertCircle, Briefcase, RefreshCw, Trophy, Users } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
-import { Button } from '@/components/ui'
+import { Button, Skeleton } from '@/components/ui'
 import useAuth from '@/features/auth/useAuth'
-import ContactStatusChart from '@/features/dashboard/ContactStatusChart'
 import FocusTasks from '@/features/dashboard/FocusTasks'
-import PipelineChart from '@/features/dashboard/PipelineChart'
 import RecentActivity from '@/features/dashboard/RecentActivity'
-import RevenueChart from '@/features/dashboard/RevenueChart'
 import StatCard from '@/features/dashboard/StatCard'
-import TaskPriorityChart from '@/features/dashboard/TaskPriorityChart'
 import useDashboardData from '@/features/dashboard/UseDashboardData'
 import { useToggleTask } from '@/features/tasks/UseTaskMutations'
 import useDocumentTitle from '@/hooks/useDocumentTitle'
+import { cn } from '@/utils/cn'
 import { ROUTES, TASK_STATUS } from '@/utils/constants'
 import { formatCurrency } from '@/utils/formatters'
+
+/**
+ * The four chart components are the only importers of Recharts (the biggest dependency).
+ * Loading them lazily lets the stat cards and task lists appear first.
+ */
+const PipelineChart = lazy(() => import('@/features/dashboard/PipelineChart'))
+const ContactStatusChart = lazy(() => import('@/features/dashboard/ContactStatusChart'))
+const RevenueChart = lazy(() => import('@/features/dashboard/RevenueChart'))
+const TaskPriorityChart = lazy(() => import('@/features/dashboard/TaskPriorityChart'))
+
+/** Same footprint as a chart card, so the layout doesn't jump when the chart arrives. */
+function ChartSlot({ className, children }) {
+  return (
+    <Suspense fallback={<Skeleton className={cn('h-[23rem] w-full', className)} />}>
+      {children}
+    </Suspense>
+  )
+}
 
 function getGreeting() {
   const hour = new Date().getHours()
@@ -94,22 +110,30 @@ export default function DashboardPage() {
 
       {/* Row 2: pipeline + contacts */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <PipelineChart data={data.pipeline} query={data.dealsQuery} />
-        <ContactStatusChart
-          data={contactStats.byStatus}
-          total={contactStats.total}
-          query={data.contactsQuery}
-        />
+        <ChartSlot className="lg:col-span-2">
+          <PipelineChart data={data.pipeline} query={data.dealsQuery} />
+        </ChartSlot>
+        <ChartSlot>
+          <ContactStatusChart
+            data={contactStats.byStatus}
+            total={contactStats.total}
+            query={data.contactsQuery}
+          />
+        </ChartSlot>
       </div>
 
       {/* Row 3: revenue + task priorities */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <RevenueChart data={data.revenue} query={data.dealsQuery} />
-        <TaskPriorityChart
-          data={taskStats.byPriority}
-          openCount={taskStats.openCount}
-          query={data.tasksQuery}
-        />
+        <ChartSlot className="lg:col-span-2">
+          <RevenueChart data={data.revenue} query={data.dealsQuery} />
+        </ChartSlot>
+        <ChartSlot>
+          <TaskPriorityChart
+            data={taskStats.byPriority}
+            openCount={taskStats.openCount}
+            query={data.tasksQuery}
+          />
+        </ChartSlot>
       </div>
 
       {/* Row 4: what to do now + what happened */}

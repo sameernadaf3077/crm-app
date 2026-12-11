@@ -1,5 +1,4 @@
 import axios from 'axios'
-import mockAdapter from '@/services/mock/mockAdapter'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK_API !== 'false'
 
@@ -16,12 +15,24 @@ export function configureApiAuth(handlers) {
   onUnauthorized = handlers.onUnauthorized ?? onUnauthorized
 }
 
-const apiClient = axios.create({
+/**
+ * The mock backend (database, seed data, routes) is a separate chunk that downloads on the
+ * FIRST request, not with the main bundle. In a build with VITE_USE_MOCK_API=false the
+ * `if (USE_MOCK)` below is dead code, so the whole mock chunk is dropped from the output.
+ */
+async function lazyMockAdapter(config) {
+  const { default: mockAdapter } = await import('@/services/mock/mockAdapter')
+  return mockAdapter(config)
+}
+
+const clientConfig = {
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 10000,
   headers: { 'Content-Type': 'application/json' },
-  ...(USE_MOCK && { adapter: mockAdapter }),
-})
+}
+if (USE_MOCK) clientConfig.adapter = lazyMockAdapter
+
+const apiClient = axios.create(clientConfig)
 
 // Request interceptor: attach the token to every request
 apiClient.interceptors.request.use((config) => {

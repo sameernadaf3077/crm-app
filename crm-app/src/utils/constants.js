@@ -6,11 +6,13 @@ export const ROUTES = {
   CONTACTS: '/contacts',
   DEALS: '/deals',
   TASKS: '/tasks',
+  PROFILE: '/profile',
+  SETTINGS: '/settings',
   UI_KIT: '/ui-kit',
   API_LAB: '/api-lab',
 }
 
-/** Deal pipeline stages. Order matters: it drives the Kanban columns on Day 7. */
+/** Deal pipeline stages. Order matters: it drives the Kanban columns. */
 export const DEAL_STAGES = {
   LEAD: 'lead',
   QUALIFIED: 'qualified',
@@ -26,6 +28,7 @@ export const DEAL_STAGE_LABELS = {
   [DEAL_STAGES.WON]: 'Won',
   [DEAL_STAGES.LOST]: 'Lost',
 }
+
 export const CONTACT_STATUS = {
   LEAD: 'lead',
   ACTIVE: 'active',
@@ -44,8 +47,6 @@ export const TASK_PRIORITY = {
   HIGH: 'high',
 }
 
-/** Tan
-
 /** TanStack Query keys. One place = no typos = reliable cache invalidation. */
 export const QUERY_KEYS = {
   CONTACTS: 'contacts',
@@ -61,7 +62,7 @@ export const STORAGE_KEYS = {
   SESSION: 'crm:session',
   THEME: 'crm:theme',
   MOCK_SETTINGS: 'crm:mock-settings',
-  
+  LANDING_PAGE: 'crm:landing-page',
 }
 
 export const USER_ROLES = {
